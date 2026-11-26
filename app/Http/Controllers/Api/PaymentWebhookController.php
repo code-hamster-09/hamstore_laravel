@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Contracts\PaymentGateway;
 use App\Http\Controllers\Controller;
+use App\Jobs\SendOrderPaidNotif;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +41,8 @@ class PaymentWebhookController extends Controller
 
             $payment->update(['status' => 'paid']);
             $payment->order()->update(['status' => 'paid']);
+
+            SendOrderPaidNotif::dispatch($payment->order)->afterCommit();
 
             return response()->json(['status' => 'success'], 200);
         });
